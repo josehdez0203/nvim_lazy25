@@ -62,7 +62,7 @@ return {
 			{
 				"ff",
 				function()
-					Snacks.picker.files()
+					Snacks.picker.files({ hidden = true })
 				end,
 				"File picker",
 			},
@@ -112,7 +112,7 @@ return {
 			{
 				"fv",
 				function()
-					Snacks.picker.files({ cwd = vim.fn.stdpath("config") })
+					Snacks.picker.files({ cwd = vim.fn.stdpath("config"), hidden = true })
 				end,
 				"Vim config",
 			},

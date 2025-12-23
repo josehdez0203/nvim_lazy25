@@ -12,7 +12,7 @@ vim.keymap.set(
 	"n",
 	"<leader>r",
 	[[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]],
-	opts
+  {noremap=true}
 	-- { opts, desc = "Reemplazar palabra" }
 )
 -- save file
@@ -67,14 +67,14 @@ vim.keymap.set("n", "<leader>tn", ":tabn<CR>", opts) --  go to next tab
 vim.keymap.set("n", "<leader>tp", ":tabp<CR>", opts) --  go to previous tab
 
 -- Toggle line wrapping
-vim.keymap.set("n", "<leader>lw", "<cmd>set wrap!<CR>", opts, { desc = "Alternar wrap mode" })
+vim.keymap.set("n", "<leader>tw", "<cmd>set wrap!<CR>", opts, { desc = "Alternar wrap mode" })
 
 -- Stay in indent mode
 vim.keymap.set("v", "<", "<gv", opts, { desc = "indentar y quedarse en modo v" })
 vim.keymap.set("v", ">", ">gv", opts, { desc = "indentar y quedarse en modo v" })
 
 -- Keep last yanked when pasting
-vim.keymap.set("v", "p", '"_dP', opts, { desc = "Pegar sin perdes lo copiado" })
+vim.keymap.set("v", "P", '"_dP', opts, { desc = "Pegar sin perder lo copiado" })
 
 -- Move Lines
 vim.keymap.set("n", "<C-j>", "<cmd>m .+1<cr>==", { desc = "Move down" })
