@@ -37,7 +37,7 @@ return {
 					-- 	"hyprlang",
 					-- 	"sql",
 					-- }, vim.bo.filetype)
-					return not vim.tbl_contains({ "cpp" }, vim.bo.filetype)
+					return not vim.tbl_contains({ "cpp", "NvimTree" }, vim.bo.filetype)
 				end,
 
 				snippets = { preset = "luasnip" },
