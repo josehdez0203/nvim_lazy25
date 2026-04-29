@@ -12,7 +12,7 @@ vim.keymap.set(
 	"n",
 	"<leader>r",
 	[[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]],
-  {noremap=true}
+	{}
 	-- { opts, desc = "Reemplazar palabra" }
 )
 -- save file
@@ -85,3 +85,5 @@ vim.keymap.set("v", "<C-j>", ":m '>+1<cr>gv=gv", { desc = "Move down" })
 vim.keymap.set("v", "<C-k>", ":m '<-2<cr>gv=gv", { desc = "Move up" })
 vim.keymap.set({ "i", "n" }, "<esc>", "<cmd>noh<cr><esc>", { desc = "Escape and clear hlsearch" })
 vim.keymap.set("n", "cc", "<cmd>RemoveComments<cr>", { desc = "Remover todos los comentarios" })
+vim.keymap.set("n", "<leader>co", ":CurlOpen collection scoped ", { desc = "Open Curl.nvim" })
+vim.keymap.set("n", "<leader>cx", ":CurlClose <CR>", { desc = "Close Curl.nvim" })

@@ -86,38 +86,19 @@ return {
 				},
 			})
 
-			-- local on_attach = function(client, bufnr)
-			-- 	if client.server_capabilities.documentSymbolProvider then
-			-- 		navic.attach(client, bufnr)
-			-- 	end
-			-- end
-			-- lspconfig.lua_ls.setup({
+			-- configure lua server
 			vim.lsp.enable("lua_ls")
-			-- vim.lsp.config.lua_ls.setup()
 			-- configure html server
 			vim.lsp.enable("html")
-
-			-- lspconfig["html"].setup()
-			-- configure typescript server with plugin
+			vim.lsp.enable("kulala_ls")
+			-- configure typescript y javascript server
 			vim.lsp.enable("ts_ls")
-
-			-- lspconfig["ts_ls"].setup()
 			-- configure css server
-			-- lspconfig["cssls"].setup({
-			-- 	capabilities = capabilities,
-			-- })
 			vim.lsp.enable("cssls")
+			-- configure go language server
 			vim.lsp.enable("gopls")
-
-			-- lspconfig["gopls"].setup()
 			-- configure emmet language server
 			vim.lsp.enable("emmet_ls")
-
-			-- lspconfig["emmet_ls"].setup()
-			--Phpactor
-			-- lspconfig["phpactor"].setup({
-			-- 	capabilities = capabilities,
-			-- })
 		end,
 	},
 	-- {

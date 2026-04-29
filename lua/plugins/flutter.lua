@@ -7,6 +7,7 @@ return {
 	},
 	config = function()
 		require("flutter-tools").setup({
+			default_run_args = nil,
 			widget_guides = {
 				enabled = true,
 			},
@@ -25,6 +26,22 @@ return {
 				enabled = true,
 				notify_errors = false, -- if there is an error whilst running then notify the user
 				open_cmd = "54vs", -- command to use to open the log buffer
+				focus_on_open = false,
+				filter = function(linea)
+					-- "EGL_emulation|InputMethodManager|TextInput|I/flutter"
+					local ignore_patterns = {
+						"EGL_emulation",
+						"InputMethodManager",
+						"TextInput",
+						"D/InsetsController",
+					}
+					for _, pattern in ipairs(ignore_patterns) do
+						if linea:find(pattern) then
+							return false
+						end
+					end
+					return true
+				end,
 			},
 			lsp = {
 				color = {

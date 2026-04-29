@@ -13,5 +13,6 @@ return {
 		"svelte",
 		"gohtml",
 		"templ",
+		"php",
 	},
 }

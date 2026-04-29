@@ -17,8 +17,10 @@ vim.opt.rtp:prepend(lazypath)
 require("lazy").setup({
 	spec = { import = "plugins" },
 })
+-- require("lazy").setup("plugins")
 vim.keymap.set("n", "<leader>l", "<cmd>Lazy<CR>", { desc = "Lazy" })
+-- require("autoload")
 -- vim.cmd([[set clipboard+=unnamedplus ]])
-vim.cmd([[colorscheme terafox]])
+vim.cmd([[colorscheme catppuccin-macchiato]])
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
