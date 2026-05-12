@@ -116,6 +116,13 @@ return {
 				end,
 				"Vim config",
 			},
+			{
+				"bb",
+				function()
+					Snacks.picker.recent()
+				end,
+				"Oldfiles",
+			},
 		},
 	},
 }

@@ -37,7 +37,7 @@ return {
 					-- 	"hyprlang",
 					-- 	"sql",
 					-- }, vim.bo.filetype)
-					return not vim.tbl_contains({ "cpp", "NvimTree" }, vim.bo.filetype)
+					return not vim.tbl_contains({ "cpp", "NvimTree", "DressingInput" }, vim.bo.filetype)
 				end,
 
 				snippets = { preset = "luasnip" },
@@ -86,7 +86,7 @@ return {
 				},
 				keymap = { preset = "default", ["<CR>"] = { "accept", "fallback" }, ["<c-k>"] = false },
 				cmdline = {
-					enabled = true,
+					enabled = false,
 				},
 				completion = {
 					accept = { auto_brackets = { enabled = true } },

@@ -10,7 +10,14 @@ return {
 		"williamboman/mason-lspconfig.nvim",
 		config = function()
 			require("mason-lspconfig").setup({
-				ensure_installed = { "lua_ls", "ts_ls", "cssls", "gopls", "emmet_ls", "html" },
+				ensure_installed = {
+					"lua_ls",
+					"html",
+					"ts_ls",
+					"cssls",
+					"gopls",
+					"emmet_ls",
+				},
 			})
 		end,
 	},
@@ -40,6 +47,9 @@ return {
 					completion = { completionItem = { snippetSupport = true } },
 				},
 			})
+			vim.lsp.config("*", {
+				capabilities = capabilities,
+			})
 			local lspconfig = require("lspconfig")
 
 			local util = require("lspconfig/util")
@@ -47,7 +57,8 @@ return {
 			-- vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
 			vim.keymap.set({ "n", "v" }, "<c-c>", vim.lsp.buf.code_action, opts)
 			vim.keymap.set("n", "fr", vim.lsp.buf.rename, opts)
-			vim.keymap.set("n", "<leader>i", "<cmd>LspInfo<CR>", opts)
+			vim.keymap.set("n", "<leader>i", "<cmd>che vim.lsp<CR>", opts)
+			vim.keymap.set("n", "<leader>y", "<cmd>lsp restart<CR>", opts)
 			vim.keymap.set("n", "<leader>d", "<cmd>lua vim.diagnostic.open_float()<cr>", opts)
 			vim.keymap.set("n", "<leader>,", "<cmd>lua vim.diagnostic.jump({count=-1, float=false})<cr>", opts)
 			vim.keymap.set("n", "<leader>.", "<cmd>lua vim.diagnostic.jump({count=1, float=false})<cr>", opts)
@@ -86,19 +97,30 @@ return {
 				},
 			})
 
+			-- -- configure lua server
+			-- vim.lsp.enable("lua_ls")
+			-- -- configure html server
+			-- vim.lsp.enable("html")
+			-- vim.lsp.enable("kulala_ls")
+			-- -- configure typescript y javascript server
+			-- vim.lsp.enable("ts_ls")
+			-- -- configure css server
+			-- vim.lsp.enable("cssls")
+			-- -- configure go language server
+			-- vim.lsp.enable("gopls")
+			-- -- configure emmet language server
+			-- vim.lsp.enable("emmet_ls")
+
 			-- configure lua server
-			vim.lsp.enable("lua_ls")
-			-- configure html server
-			vim.lsp.enable("html")
-			vim.lsp.enable("kulala_ls")
-			-- configure typescript y javascript server
-			vim.lsp.enable("ts_ls")
-			-- configure css server
-			vim.lsp.enable("cssls")
-			-- configure go language server
-			vim.lsp.enable("gopls")
-			-- configure emmet language server
-			vim.lsp.enable("emmet_ls")
+			vim.lsp.enable({
+				"lua_ls",
+				"html",
+				"kulala_ls",
+				"ts_ls",
+				"cssls",
+				"gopls",
+				"emmet_ls",
+			})
 		end,
 	},
 	-- {

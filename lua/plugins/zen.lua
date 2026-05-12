@@ -8,7 +8,7 @@ return {
 			vim.keymap.set("n", "<leader>zt", ":Twilight<CR>", { desc = "Twilight" }) --Twilight
 		end,
 	},
-	{
-		"RRethy/vim-illuminate",
-	},
+	-- {
+	-- 	"RRethy/vim-illuminate",
+	-- },
 }
