@@ -56,8 +56,8 @@ return {
 				-- fill = {},
 			},
 		})
-		local opts = { noremap = true, silent = true }
-		vim.keymap.set("n", "<S-b>", "<cmd>BufferLineCloseOthers<cr>", opts)
-		vim.keymap.set("n", "<S-x>", "<cmd>Bdelete<cr>", opts)
+		local map = require("core.utils").map
+		map("n", "<S-b>", "<cmd>BufferLineCloseOthers<cr>")
+		map("n", "<S-x>", "<cmd>Bdelete<cr>")
 	end,
 }

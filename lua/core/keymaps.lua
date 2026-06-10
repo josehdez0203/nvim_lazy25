@@ -6,7 +6,8 @@ vim.g.maplocalleader = " "
 -- vim.keymap.set({ "n", "v" }, "<Space>", "<Nop>", { silent = true })
 
 -- For conciseness
-local opts = { noremap = true, silent = true }
+local utils = require("core.utils")
+local opts = utils.keymap_opts
 
 vim.keymap.set(
 	"n",

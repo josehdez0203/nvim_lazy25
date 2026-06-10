@@ -53,7 +53,7 @@ return {
 			local lspconfig = require("lspconfig")
 
 			local util = require("lspconfig/util")
-			local opts = { noremap = true, silent = true }
+			local opts = require("core.utils").keymap_opts
 			-- vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
 			vim.keymap.set({ "n", "v" }, "<c-c>", vim.lsp.buf.code_action, opts)
 			vim.keymap.set("n", "fr", vim.lsp.buf.rename, opts)
