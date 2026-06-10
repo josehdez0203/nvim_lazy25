@@ -1,0 +1,13 @@
+# Secrets & credentials
+.env
+.env.*
+*.pem
+*.key
+
+# Neovim session/swap/undo
+*.swp
+*.swo
+*~
+
+# Plugin manager data (installed at runtime)
+plugin/
