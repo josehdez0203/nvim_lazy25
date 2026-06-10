@@ -1,6 +1,13 @@
-require("core.options") -- Load general options
-require("core.keymaps") -- Load general keymaps
-require("core.snippets") -- Custom code snippets
+local function safe_require(module, description)
+	local ok, err = pcall(require, module)
+	if not ok then
+		vim.notify("Failed to load " .. description .. ": " .. err, vim.log.levels.ERROR)
+	end
+end
+
+safe_require("core.options", "general options")
+safe_require("core.keymaps", "general keymaps")
+safe_require("core.snippets", "custom code snippets")
 
 -- Set up the Lazy plugin manager
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"

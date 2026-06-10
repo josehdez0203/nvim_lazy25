@@ -28,7 +28,29 @@ return {
 								vim.fn.jobstart({
 									"catimg",
 									filepath, -- Terminal image viewer command
-								}, { on_stdout = send_output, stdout_buffered = true, pty = true })
+								}, {
+									on_stdout = send_output,
+									stdout_buffered = true,
+									pty = true,
+									on_stderr = function(_, data, _)
+										for _, d in ipairs(data) do
+											if d ~= "" then
+												vim.notify("catimg error: " .. d, vim.log.levels.WARN)
+											end
+										end
+									end,
+									on_exit = function(_, code, _)
+										if code ~= 0 then
+											vim.schedule(function()
+												require("telescope.previewers.utils").set_preview_message(
+													bufnr,
+													opts.winid,
+													"catimg failed (is it installed?)"
+												)
+											end)
+										end
+									end,
+								})
 							else
 								require("telescope.previewers.utils").set_preview_message(
 									bufnr,
@@ -49,7 +71,10 @@ return {
 				},
 			})
 
-			require("telescope").load_extension("fzf")
+			local fzf_ok, fzf_err = pcall(require("telescope").load_extension, "fzf")
+			if not fzf_ok then
+				vim.notify("Failed to load telescope-fzf-native: " .. tostring(fzf_err), vim.log.levels.WARN)
+			end
 
 			-- vim.keymap.set("n", "ff", require("telescope.builtin").find_files, {})
 			-- vim.keymap.set("n", "fo", require("telescope.builtin").oldfiles, {})

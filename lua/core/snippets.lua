@@ -87,7 +87,10 @@ local RemoveComments = function()
 
 	local tree = parser:parse()[1]
 	local root = tree:root()
-	local query = ts.query.parse(lang, "(comment) @comment")
+	local query_ok, query = pcall(ts.query.parse, lang, "(comment) @comment")
+	if not query_ok then
+		return vim.notify("Failed to parse query for " .. lang .. ": " .. tostring(query), vim.log.levels.ERROR)
+	end
 
 	local ranges = {}
 	for _, node in query:iter_captures(root, bufnr, 0, -1) do

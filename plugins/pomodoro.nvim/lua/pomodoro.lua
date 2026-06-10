@@ -15,9 +15,9 @@ local M = {
 		total = 4,
 		icons = {
 			detenido = "󰙦",
-			running = "",
-			shortPause = "",
-			longPause = "",
+			running = "",
+			shortPause = "",
+			longPause = "",
 		},
 		sonidosDir = "~/.config/nvim/plugins/pomodoro.nvim/sonidos",
 		tocarSonido = false,
@@ -28,6 +28,17 @@ local M = {
 	},
 }
 
+local function play_sound(sound_file)
+	if not M.opts.tocarSonido then
+		return
+	end
+	local path = M.opts.sonidosDir .. "/" .. sound_file
+	local result = vim.fn.system("mpg123 -q " .. path .. " 1>&2")
+	if vim.v.shell_error ~= 0 then
+		vim.notify("Failed to play sound (" .. sound_file .. "): " .. result, vim.log.levels.WARN)
+	end
+end
+
 function M.setup(opts)
 	M.opts = vim.tbl_deep_extend("force", M.opts, opts)
 
@@ -37,28 +48,36 @@ function M.setup(opts)
 
 	vim.api.nvim_create_user_command("PMPopup", M.showPopupMenu, {})
 	local expandedPath = vim.fn.expand(M.opts.sonidosDir)
-	-- print(expandedPath)
-	-- print(vim.fn.isdirectory(expandedPath))
-	if vim.fn.isdirectory(expandedPath) == 1 then
-		--TODO: hacer chequeo de sonidos
-		-- print(expandedPath .. "/" .. M.opts.sonidoNuevo)
-		if vim.fn.filereadable(expandedPath .. "/" .. M.opts.sonidoNuevo) == 1 then
-			-- print(vim.fn.filereadable(expandedPath .. "/" .. M.opts.sonidoNuevo))
-			if vim.fn.filereadable(expandedPath .. "/" .. M.opts.sonidoCompleto) == 1 then
-				if vim.fn.filereadable(expandedPath .. "/" .. M.opts.sonidoCambio) == 1 then
-					if vim.fn.filereadable(expandedPath .. "/" .. M.opts.sonidoPausa) == 1 then
-						M.opts.tocarSonido = true
-						vim.notify(tostring(M.opts.tocarSonido), vim.log.levels.INFO, { title = "Pomodoro" })
 
-						return
-					end
-				end
-			end
-		end
-		vim.notify("Se quitan los sonidos", vim.log.levels.INFO, { title = "Pomodoro" })
-	else
+	if vim.fn.isdirectory(expandedPath) ~= 1 then
 		opts.tocarSonido = false
-		vim.notify("Se quitan los sonidos", vim.log.levels.WARN, { title = "Pomodoro" })
+		vim.notify("Sounds directory not found: " .. expandedPath, vim.log.levels.WARN, { title = "Pomodoro" })
+		return
+	end
+
+	local sound_files = {
+		M.opts.sonidoNuevo,
+		M.opts.sonidoCompleto,
+		M.opts.sonidoCambio,
+		M.opts.sonidoPausa,
+	}
+	local missing = {}
+	for _, file in ipairs(sound_files) do
+		if vim.fn.filereadable(expandedPath .. "/" .. file) ~= 1 then
+			table.insert(missing, file)
+		end
+	end
+
+	if #missing > 0 then
+		M.opts.tocarSonido = false
+		vim.notify(
+			"Missing sound files: " .. table.concat(missing, ", "),
+			vim.log.levels.WARN,
+			{ title = "Pomodoro" }
+		)
+	else
+		M.opts.tocarSonido = true
+		vim.notify(tostring(M.opts.tocarSonido), vim.log.levels.INFO, { title = "Pomodoro" })
 	end
 end
 
@@ -90,17 +109,13 @@ function M.getStatus()
 					M.pomodoro = M.pomodoro + 1
 					local tiempo = M.opts.longPause * M.minuto
 					M.showInfo(vim.log.levels.ERROR, "Descanzo largo ", tiempo)
-					if M.opts.tocarSonido then
-						vim.fn.system("mpg123 -q " .. M.opts.sonidosDir .. "/" .. M.opts.sonidoCompleto .. " 1>&2")
-					end
+					play_sound(M.opts.sonidoCompleto)
 				else
 					M.type = "shortPause"
 					M._end = os.time() + M.opts.shortPause * 60
 					local tiempo = M.opts.shortPause * M.minuto
 					M.showInfo(vim.log.levels.WARN, "Descanzo corto ", tiempo)
-					if M.opts.tocarSonido then
-						vim.fn.system("mpg123 -q " .. M.opts.sonidosDir .. "/" .. M.opts.sonidoCambio .. " 1>&2")
-					end
+					play_sound(M.opts.sonidoCambio)
 				end
 			else
 				M.cycles = M.cycles + 1
@@ -109,9 +124,7 @@ function M.getStatus()
 				M._end = M.start + M.opts.running * 60
 				local tiempo = M.opts.running * M.minuto
 				M.showInfo(vim.log.levels.INFO, "Reanudar: ", tiempo)
-				if M.opts.tocarSonido then
-					vim.fn.system("mpg123 -q " .. M.opts.sonidosDir .. "/" .. M.opts.sonidoCambio .. " 1>&2")
-				end
+				play_sound(M.opts.sonidoCambio)
 			end
 		end
 		return string.format(
@@ -134,9 +147,7 @@ function M.create()
 		M._end = M.start + M.opts.running * 60
 		M.cycles = 0
 		M.showInfo(vim.log.levels.INFO, "Inicia Pomodoro")
-		if M.opts.tocarSonido then
-			vim.fn.system("mpg123 -q " .. M.opts.sonidosDir .. "/" .. M.opts.sonidoNuevo)
-		end
+		play_sound(M.opts.sonidoNuevo)
 	end)
 end
 
@@ -171,8 +182,8 @@ function M.currentTaskinfo()
 			]],
 			M.task,
 			M.type,
-			vim.fn.date("%H:%M", M.start),
-			vim.fn.date("%H:%M", M._end),
+			os.date("%H:%M", M.start),
+			os.date("%H:%M", M._end),
 			M.pomodoro,
 			M.cycles + 1,
 			M.opts.total
@@ -221,17 +232,13 @@ function M.showPopupMenu()
 				-- Pausar
 				M.tiempo_pausado = M._end - os.time() --tiempo faltante
 				M.showInfo(vim.log.levels.WARN, "Pausa Pomodoro")
-				if M.opts.tocarSonido then
-					vim.fn.system("mpg123 -q " .. M.opts.sonidosDir .. "/" .. M.opts.sonidoPausa .. " 1>&2")
-				end
+				play_sound(M.opts.sonidoPausa)
 			elseif choice == "Continuar" then
 				-- Reanudar
 				M._end = os.time() + M.tiempo_pausado --reponemos tiempo faltante
 				M.tiempo_pausado = 0
 				M.showInfo(vim.log.levels.INFO, "Continua Pomodoro")
-				if M.opts.tocarSonido then
-					vim.fn.system("mpg123 -q " .. M.opts.sonidosDir .. "/" .. M.opts.sonidoCambio .. " 1>&2")
-				end
+				play_sound(M.opts.sonidoCambio)
 			elseif choice == "Iniciar Break" then
 				if M.type == "running" then
 					if M.cycles + 1 == M.opts.total then
@@ -245,9 +252,7 @@ function M.showPopupMenu()
 						M._end = M.start + M.opts.shortPause * 60
 						M.showInfo(vim.log.levels.INFO, "Se pausa Pomodoro")
 					end
-					if M.opts.tocarSonido then
-						vim.fn.system("mpg123 -q " .. M.opts.sonidosDir .. "/" .. M.opts.sonidoPausa .. " &")
-					end
+					play_sound(M.opts.sonidoPausa)
 				end
 			elseif choice == "Iniciar Trabajo" then
 				if M.tiempo_pausado > 0 then
@@ -256,15 +261,11 @@ function M.showPopupMenu()
 					M._end = M.start + M.opts.running * 60
 					M.tiempo_pausado = 0
 					M.showInfo(vim.log.levels.INFO, "Se inicia Ciclo")
-					if M.opts.tocarSonido then
-						vim.fn.system("mpg123 -q " .. M.opts.sonidosDir .. "/" .. M.opts.sonidoCambio .. " 1>&2")
-					end
+					play_sound(M.opts.sonidoCambio)
 				end
 			elseif choice == "Terminar" then
 				M.task = nil
-				if M.opts.tocarSonido then
-					vim.fn.system("mpg123 -q " .. M.opts.sonidosDir .. "/" .. M.opts.sonidoCompleto .. " 1>&2")
-				end
+				play_sound(M.opts.sonidoCompleto)
 			else
 				vim.notify("No se seleccionó", vim.log.levels.INFO)
 			end
@@ -273,58 +274,3 @@ function M.showPopupMenu()
 end
 
 return M
-
--- if choice ~= nil then
--- 			if choice == "Nuevo" then
--- 				M.create()
--- 			elseif choice == "Pausar/Continuar" then
--- 				if M.type == "running" then
--- 					if M.tiempo_pausado == 0 then
--- 						-- Pausar
--- 						M.tiempo_pausado = M._end - os.time() --tiempo faltante
--- 						M.showInfo(vim.log.levels.WARN, "Pausa Pomodoro")
--- 						if M.opts.tocarSonido then
--- 							vim.fn.system("mpg123 -q " .. M.opts.sonidosDir .. "/" .. M.opts.sonidoPausa .. " 1>&2")
--- 						end
--- 					else
--- 						-- Reanudar
--- 						M._end = os.time() + M.tiempo_pausado --reponemos tiempo faltante
--- 						M.tiempo_pausado = 0
--- 						M.showInfo(vim.log.levels.INFO, "Continua Pomodoro")
--- 						if M.opts.tocarSonido then
--- 							vim.fn.system("mpg123 -q " .. M.opts.sonidosDir .. "/" .. M.opts.sonidoCambio .. " 1>&2")
--- 						end
--- 					end
--- 				end
--- 			elseif choice == "Iniciar Break" then
--- 				if M.type == "running" then
--- 					if M.cycles + 1 == M.opts.total then
--- 						M.type = "longPause"
--- 						M.start = os.time()
--- 						M._end = M.start + M.opts.longPause * 60
--- 						M.showInfo(vim.log.levels.INFO, "Se pausa Pomodoro")
--- 					else
--- 						M.type = "shortPause"
--- 						M.start = os.time()
--- 						M._end = M.start + M.opts.shortPause * 60
--- 						M.showInfo(vim.log.levels.INFO, "Se pausa Pomodoro")
--- 					end
--- 					if M.opts.tocarSonido then
--- 						vim.fn.system("mpg123 -q " .. M.opts.sonidosDir .. "/" .. M.opts.sonidoPausa .. " 1>&2")
--- 					end
--- 				end
--- 			elseif choice == "Iniciar Trabajo" then
--- 				if M.type == "shortPause" or M.type == "longPause" then
--- 					M.type = "running"
--- 					M.start = os.time()
--- 					M._end = M.start + M.opts.running * 60
--- 					M.showInfo(vim.log.levels.INFO, "Se inicia Pomodoro")
--- 					if M.opts.tocarSonido then
--- 						vim.fn.system("mpg123 -q " .. M.opts.sonidosDir .. "/" .. M.opts.sonidoCambio .. " 1>&2")
--- 					end
--- 				end
--- 			else
--- 				vim.notify("No se seleccionó", vim.log.levels.INFO)
--- 			end
--- 		else
--- 		end
