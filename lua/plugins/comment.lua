@@ -6,7 +6,7 @@ return {
 	},
 	opts = {},
 	config = function()
-		local opts = { noremap = true, silent = true }
+		local opts = require("core.utils").keymap_opts
 		require("Comment").setup({
 			enable_autocmd = false,
 			pre_hook = require("ts_context_commentstring.integrations.comment_nvim").create_pre_hook(),

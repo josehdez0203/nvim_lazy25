@@ -1,23 +1,21 @@
 return {
 	"nvim-lualine/lualine.nvim",
 	config = function()
+		local mode_icons = {
+			NORMAL = "",
+			INSERT = "",
+			COMMAND = "",
+			TERMINAL = "",
+		}
+
 		local mode = {
 			"mode",
 			fmt = function(str)
-				if str == "NORMAL" then
-					return " " .. str:sub(1, 1) .. str.lower(str:sub(2))
-				end
-				if str == "INSERT" then
-					return " " .. str:sub(1, 1) .. str.lower(str:sub(2))
-				end
-				if str == "COMMAND" then
-					return " " .. str:sub(1, 1) .. str.lower(str:sub(2))
-				end
-				if str == "TERMINAL" then
-					return " " .. str:sub(1, 1) .. str.lower(str:sub(2))
+				local icon = mode_icons[str]
+				if icon then
+					return icon .. " " .. str:sub(1, 1) .. str:lower():sub(2)
 				end
 				return " " .. str
-				-- return ' ' .. str:sub(1, 1) -- displays only the first character of the mode
 			end,
 		}
 

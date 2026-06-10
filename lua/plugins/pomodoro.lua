@@ -17,7 +17,8 @@ return {
 				longPause = "", -- Icon for long breaks
 			},
 		})
-		vim.api.nvim_set_keymap("n", "<S-R>", ":PMInfo<CR>", { noremap = true, silent = true })
-		vim.api.nvim_set_keymap("n", "<leader>t", ":PMPopup<CR>", { noremap = true, silent = true })
+		local map = require("core.utils").map
+		map("n", "<S-R>", ":PMInfo<CR>")
+		map("n", "<leader>t", ":PMPopup<CR>")
 	end,
 }

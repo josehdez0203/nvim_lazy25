@@ -47,8 +47,6 @@ vim.o.completeopt = "menuone,noselect" -- Set completeopt to have a better compl
 vim.o.foldmethod = "indent"
 vim.o.colorcolumn = "80"
 vim.o.foldlevel = 100
-vim.o.undofile = true
-vim.o.showmode = false
 --@diagnostic disable-next-line: assign-type-mismatch
 vim.o.undodir = vim.fn.expand("~/.undodir/")
 vim.g.skip_ts_context_commentstring_module = true
