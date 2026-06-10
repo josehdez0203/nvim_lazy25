@@ -6,7 +6,12 @@ return {
 		"stevearc/dressing.nvim", -- optional for vim.ui.select
 	},
 	config = function()
-		require("flutter-tools").setup({
+		local ok, flutter_tools = pcall(require, "flutter-tools")
+		if not ok then
+			vim.notify("flutter-tools failed to load: " .. tostring(flutter_tools), vim.log.levels.ERROR)
+			return
+		end
+		flutter_tools.setup({
 			default_run_args = nil,
 			widget_guides = {
 				enabled = true,
@@ -51,7 +56,12 @@ return {
 				},
 			},
 		}) -- use defaults
-		require("telescope").load_extension("flutter")
+		local tel_ok, tel_err = pcall(function()
+			require("telescope").load_extension("flutter")
+		end)
+		if not tel_ok then
+			vim.notify("Failed to load telescope flutter extension: " .. tostring(tel_err), vim.log.levels.WARN)
+		end
 		vim.keymap.set("n", "<C-t>", "<CMD>Telescope flutter commands<CR>", {})
 		-- vim.keymap.set("n", "<space>f", "<C-W>K", {})
 		vim.keymap.set("n", "<space>s", ":54vsplit<CR>", {})

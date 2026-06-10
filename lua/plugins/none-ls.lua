@@ -128,7 +128,7 @@ return {
 					})
 				end
 			end,
-			vim.keymap.set("n", "<leader>xx", vim.lsp.buf.format, {}),
 		})
+		vim.keymap.set("n", "<leader>xx", vim.lsp.buf.format, {})
 	end,
 }

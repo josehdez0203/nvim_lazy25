@@ -5,19 +5,19 @@ return {
 			"mode",
 			fmt = function(str)
 				if str == "NORMAL" then
-					return " " .. str:sub(1, 1) .. str.lower(str:sub(2))
+					return " " .. str:sub(1, 1) .. str.lower(str:sub(2))
 				end
 				if str == "INSERT" then
-					return " " .. str:sub(1, 1) .. str.lower(str:sub(2))
+					return " " .. str:sub(1, 1) .. str.lower(str:sub(2))
 				end
 				if str == "COMMAND" then
-					return " " .. str:sub(1, 1) .. str.lower(str:sub(2))
+					return " " .. str:sub(1, 1) .. str.lower(str:sub(2))
 				end
 				if str == "TERMINAL" then
-					return " " .. str:sub(1, 1) .. str.lower(str:sub(2))
+					return " " .. str:sub(1, 1) .. str.lower(str:sub(2))
 				end
-				return " " .. str
-				-- return ' ' .. str:sub(1, 1) -- displays only the first character of the mode
+				return " " .. str
+				-- return ' ' .. str:sub(1, 1) -- displays only the first character of the mode
 			end,
 		}
 
@@ -35,7 +35,7 @@ return {
 			"diagnostics",
 			sources = { "nvim_diagnostic" },
 			sections = { "error", "warn" },
-			symbols = { error = "E ", warn = "W ", info = "I ", hint = "H " },
+			symbols = { error = "E ", warn = "W ", info = "I ", hint = "H " },
 			colored = true,
 			update_in_insert = false,
 			always_visible = false,
@@ -45,7 +45,7 @@ return {
 		local diff = {
 			"diff",
 			colored = true,
-			symbols = { added = " ", modified = " ", removed = " " }, -- changes diff symbols
+			symbols = { added = " ", modified = " ", removed = " " }, -- changes diff symbols
 			cond = hide_in_width,
 		}
 
@@ -55,9 +55,9 @@ return {
 				theme = "gruvbox-material", -- Set theme based on environment variable
 				-- Some useful glyphs:
 				-- https://www.nerdfonts.com/cheat-sheet
-				--        
-				section_separators = { left = "", right = "" },
-				component_separators = { left = "", right = "" },
+				--        
+				section_separators = { left = "", right = "" },
+				component_separators = { left = "", right = "" },
 				disabled_filetypes = { "alpha", "neo-tree", "NvimTree" },
 				always_divide_middle = true,
 			},
@@ -68,7 +68,14 @@ return {
 					diff,
 					{
 						function()
-							return require("pomodoro").getStatus()
+							local ok, pomodoro = pcall(require, "pomodoro")
+							if ok then
+								local status_ok, status = pcall(pomodoro.getStatus)
+								if status_ok then
+									return status
+								end
+							end
+							return ""
 						end,
 					},
 				},

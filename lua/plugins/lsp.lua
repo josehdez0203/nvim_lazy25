@@ -69,8 +69,13 @@ return {
 			vim.keymap.set("n", "gd", vim.lsp.buf.definition, {})
 			-- vim.keymap.set("n", "gr", "<cmd>Telescope lsp_references()<CR>", {})
 			vim.keymap.set("n", "gr", function()
-				local tel = require("telescope.builtin")
-				tel.lsp_references()
+				local ok, tel = pcall(require, "telescope.builtin")
+				if ok then
+					tel.lsp_references()
+				else
+					vim.notify("Telescope not available: " .. tostring(tel), vim.log.levels.WARN)
+					vim.lsp.buf.references()
+				end
 			end)
 
 			vim.diagnostic.config({
